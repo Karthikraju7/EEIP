@@ -1,0 +1,60 @@
+package com.eeip.backend.controller;
+
+import com.eeip.backend.dto.response.DocumentResponse;
+import com.eeip.backend.entity.Document;
+import com.eeip.backend.security.UserPrincipal;
+import com.eeip.backend.service.DocumentService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.core.io.Resource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
+
+@RestController
+@RequiredArgsConstructor
+public class DocumentController {
+
+    private final DocumentService documentService;
+
+    @PostMapping("/api/projects/{projectId}/documents")
+    public ResponseEntity<DocumentResponse> upload(@PathVariable Long projectId,
+                                                   @RequestParam("file") MultipartFile file,
+                                                   @AuthenticationPrincipal UserPrincipal principal) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(documentService.uploadDocument(projectId, file, principal.getUsername()));
+    }
+
+    @GetMapping("/api/projects/{projectId}/documents")
+    public ResponseEntity<List<DocumentResponse>> getForProject(@PathVariable Long projectId,
+                                                                @AuthenticationPrincipal UserPrincipal principal) {
+        return ResponseEntity.ok(documentService.getDocumentsForProject(projectId, principal.getUsername()));
+    }
+
+    @GetMapping("/api/documents/{documentId}")
+    public ResponseEntity<DocumentResponse> getDocument(@PathVariable Long documentId) {
+        return ResponseEntity.ok(documentService.getDocument(documentId));
+    }
+
+    @GetMapping("/api/documents/{documentId}/download")
+    public ResponseEntity<Resource> download(@PathVariable Long documentId) {
+        Document document = documentService.getDocumentEntity(documentId);
+        Resource resource = documentService.loadFileAsResource(documentId);
+
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + document.getDocumentName() + "\"")
+                .body(resource);
+    }
+
+    @DeleteMapping("/api/documents/{documentId}")
+    public ResponseEntity<Void> delete(@PathVariable Long documentId) {
+        documentService.deleteDocument(documentId);
+        return ResponseEntity.noContent().build();
+    }
+}
