@@ -1,0 +1,101 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: #0a0d12;
+  color: #e8edf2;
+  font-family: 'Inter', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: rgba(255, 159, 67, 0.3);
+  color: #f2f5f8;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #0f1319;
+}
+::-webkit-scrollbar-thumb {
+  background: #232b36;
+  border-radius: 8px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3a4552;
+}
+
+/* visible keyboard focus everywhere */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid #ff9f43;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@layer components {
+  .blueprint-bg {
+    background-color: #0a0d12;
+    background-image: linear-gradient(rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(56, 189, 248, 0.06) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  .card {
+    @apply bg-graphite-850 border border-graphite-700 rounded-xl;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-amber-500 text-graphite-950 font-semibold px-5 py-2.5 text-sm transition-colors hover:bg-amber-400 disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-graphite-600 text-ink-200 font-medium px-5 py-2.5 text-sm transition-colors hover:border-cyan-400 hover:text-cyan-300;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg text-ink-400 font-medium px-3 py-2 text-sm transition-colors hover:text-ink-100 hover:bg-graphite-800;
+  }
+
+  .input-field {
+    @apply w-full bg-graphite-900 border border-graphite-700 rounded-lg px-4 py-2.5 text-sm text-ink-100 placeholder:text-ink-500 outline-none transition-colors focus:border-cyan-400;
+  }
+
+  .label-eyebrow {
+    @apply font-mono text-[11px] uppercase tracking-[0.18em] text-cyan-400;
+  }
+}
