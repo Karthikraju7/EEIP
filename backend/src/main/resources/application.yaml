@@ -19,3 +19,9 @@ jwt:
 
 app:
   upload-dir: uploads
+
+ai:
+  service:
+    url: ${AI_SERVICE_URL}
+  internal:
+    key: ${INTERNAL_API_KEY}

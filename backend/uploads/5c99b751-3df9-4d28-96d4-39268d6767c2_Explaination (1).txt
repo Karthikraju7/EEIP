@@ -1,0 +1,55 @@
+Components used: 
+		1. register_file => contains 32 registers each of 32 bit wide. x0 is hardwired to 0. It does asynchronous read and 
+	synchronous writes. Reset is also asynchronous. It write only at clock edge
+		
+		2. extender => It is sign extention to 32 bits. It takes 32 bit instruction and imm_src as inputs. imm_src decides
+	whether is it a I type or B type instruction. Accordingly, it chooses 12 or 13 bits and extends.		
+
+		3. alu => Takes two 32 bit inputs and does required operation based on alu_op (4 bits). No $signed and always syntax
+	used. In that alu.v file, it is clearly mentioned what alu_op does what operation. It also has zero and less_than flags
+	It helps for B type instructions.
+
+		4. CU - control unit. It takes instruction as input and generate all the control signals needed
+
+		5. CPU => This is like top module. Here, all above modules are connected. This file takes 32 bit instruction,
+	clk, reset as inputs. It outputs PC. As, here we didnt asked to make instruction memory in question, we have choosen
+	to send PC as output of our CPU and we kept instruction memory in testbench. Based on that PC, next instruction input
+	will be given to CPU from testbench.
+
+
+Control signals:
+	These are the outputs of CU module. 
+     alu_src => To choose rs2 for ALU. alu_src = 0 - Take from register. alu_src = 1 - Tske from extender
+     reg_write => If = 1, write happens from alu_result to reg file.
+     pc_src => pc_src = 1 - Next PC = branch address. pc_src = 0 - Next PC = PC + 4. It is based on branch taken or not. pc_src is assigned based on opcode and control signals from ALU.
+     imm_src => Controls extender based on instruction is I type or B type
+     zero => = 1 if alu_result is zero. It is useful especially for beq and bne instructions.
+     less_than => = 1 if rs1  < rs2 is true. It is used for blt and bge instructions.
+
+
+Execution flow:
+	If R or I type:
+			i. Input instruction -> connected to reg_file (rs1, rs2, rd fields), CU (opcode, f3, f7 fields), extender (MSB 12 bits)
+		directly. 
+			ii. Based on the inputs each module gets, it generate output bits based on that instruction. 
+			iii. As regfile outputs connected to ALU, alu now had data ready. Control unit generates alu_op signal by this time. 
+			iv. Using that, required output is selected for ALU. 
+			v. That output of ALU, i.e., alu_result is connected to write_data of register file. As CU give write enable, 
+		data can be written into register file.
+
+	If B type:
+			i. Input instruction -> connected to reg_file (rs1, rs2, rd fields), CU (opcode, f3, f7 fields), extender (full instruction)
+		directly. 
+			ii. Based on the inputs each module gets, it generate output bits based on that instruction. 
+			iii. Control unit generates alu_op signal by this time. 
+			iv. Using that, required output is selected for ALU. As it is B type, comparision happens and output flags are set.
+			v. Using those output flags from ALU, CU generate branch to be taken or not.
+			vi. Then, in CPU module, based on pc_src status, next PC address will be decided.
+			vii. Thoroughout, reg_write_en will be 0 as it is a B type and no need to write anything into register back.
+
+
+
+How do rotate left and rotate right happen?
+
+	rotate left shift => (val << shift) | (val >> (32 - shift))
+	rotate right shift => (val >> shift) | (val << (32 - shift))

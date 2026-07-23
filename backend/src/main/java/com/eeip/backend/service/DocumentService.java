@@ -6,6 +6,7 @@ import com.eeip.backend.entity.Project;
 import com.eeip.backend.exception.ResourceNotFoundException;
 import com.eeip.backend.exception.UnsupportedFileTypeException;
 import com.eeip.backend.repository.DocumentRepository;
+
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
@@ -25,7 +26,8 @@ import java.util.UUID;
 @Service
 @RequiredArgsConstructor
 public class DocumentService {
-
+     
+    private final AIService aiService;
     private final DocumentRepository documentRepository;
     private final ProjectService projectService;
 
@@ -61,9 +63,17 @@ public class DocumentService {
                     .fileType(extension)
                     .build();
 
-            documentRepository.save(document);
+           documentRepository.save(document);
 
-            return toResponse(document);
+// Send document to FastAPI for indexing
+aiService.ingestDocument(
+        project.getId(),
+        document.getId(),
+        document.getDocumentName(),
+        document.getFilePath()
+);
+
+return toResponse(document);
         } catch (IOException e) {
             throw new RuntimeException("Failed to store file", e);
         }
@@ -101,14 +111,22 @@ public class DocumentService {
         }
     }
 
-    public void deleteDocument(Long documentId) {
-        Document document = getDocumentEntity(documentId);
-        try {
-            Files.deleteIfExists(Paths.get(document.getFilePath()));
-        } catch (IOException ignored) {
-        }
-        documentRepository.delete(document);
+ public void deleteDocument(Long documentId) {
+    Document document = getDocumentEntity(documentId);
+
+    try {
+        Files.deleteIfExists(Paths.get(document.getFilePath()));
+    } catch (IOException ignored) {
     }
+
+    try {
+        aiService.deleteDocument(documentId);
+    } catch (Exception ignored) {
+        // If AI service is down, still delete from DB
+    }
+
+    documentRepository.delete(document);
+}
 
     private String getExtension(String filename) {
         if (filename == null || !filename.contains(".")) {
