@@ -1,36 +1,36 @@
-# 🧠 EEIP — Enterprise Engineering Intelligence Platform
+#  EEIP — Enterprise Engineering Intelligence Platform
 
 > **EEIP** is a full-stack platform that lets software teams organize their engineering documents — API specs, requirement docs, design notes, meeting notes — into per-project workspaces and query them in plain English using Retrieval-Augmented Generation (RAG). Every answer is grounded in the actual uploaded document it came from, not a guess.
 
 ---
 
-## 🚀 Features
+##  Features
 
-### 📁 Project Workspaces
+###  Project Workspaces
 * Create, edit, and delete projects to keep each codebase or initiative's documents isolated.
 * Dashboard view with live stats — total projects, documents uploaded, AI conversations.
 
-### 📄 Document Management
+###  Document Management
 * Upload PDF, DOCX, and TXT files per project.
 * View, download, and delete uploaded documents.
 * Every upload is automatically chunked and indexed for retrieval — no manual step required.
 
-### 🤖 AI Chat, Grounded in Your Docs
+###  AI Chat, Grounded in Your Docs
 * Ask questions about a project in plain language and get an answer generated from the documents actually uploaded to it — not the model's general knowledge.
 * Every AI response cites the source document it was pulled from.
 * Full conversation history saved per project.
 
-### 🔐 Secure, Isolated Auth
+###  Secure, Isolated Auth
 * JWT-based authentication with protected routes on both the API and the frontend.
 * Profile management with password change support.
 
-### 🎨 Purpose-Built UI
+###  Purpose-Built UI
 * Dark, blueprint-inspired design system (custom Tailwind tokens, not default component-library styling).
 * Fully responsive, built as a real multi-page app — not a single dumped dashboard.
 
 ---
 
-## 🏗️ Architecture
+##  Architecture
 
 Three independently deployable services, talking over REST:
 
@@ -55,21 +55,21 @@ The frontend never talks to the AI service directly — every AI request goes th
 
 ---
 
-## ⚙️ Tech Stack
+##  Tech Stack
 
 | Category            | Technology                                              |
 |----------------------|----------------------------------------------------------|
-| 🌐 Frontend          | React, React Router, Axios, Tailwind CSS, Vite           |
-| 🧠 Backend           | Spring Boot, Spring Security, JWT Authentication          |
-| 🗄️ Database          | PostgreSQL (Neon)                                         |
-| 🤖 AI Service        | FastAPI, LangChain, Google Gemini (embeddings + chat)     |
-| 🔎 Vector Store      | Qdrant                                                     |
-| 🔒 Security          | JWT + password hashing + internal service-to-service auth |
-| ☁️ Deployment         | *(add hosting details once deployed)*                     |
+|  Frontend          | React, React Router, Axios, Tailwind CSS, Vite           |
+|  Backend           | Spring Boot, Spring Security, JWT Authentication          |
+|  Database          | PostgreSQL (Neon)                                         |
+|  AI Service        | FastAPI, LangChain, Google Gemini (embeddings + chat)     |
+|  Vector Store      | Qdrant                                                     |
+|  Security          | JWT + password hashing + internal service-to-service auth |
+|  Deployment         | *(add hosting details once deployed)*                     |
 
 ---
 
-## 🔐 Authentication & Authorization
+##  Authentication & Authorization
 
 * Users register and log in through Spring Boot, which issues a **JWT** on success.
 * The frontend attaches the JWT to every protected request via an Axios interceptor and clears the session automatically on a `401` response.
@@ -77,7 +77,7 @@ The frontend never talks to the AI service directly — every AI request goes th
 
 ---
 
-## 📂 Project Structure
+##  Project Structure
 
 ```
 eeip/
@@ -90,7 +90,7 @@ Each service has its own README with setup steps, environment variables, and a f
 
 ---
 
-## 📝 Upcoming Features
+##  Upcoming Features
 
 * **Semantic document search** — search across all of a project's documents outside of the chat interface.
 * **Team collaboration** — shared project access across multiple users, not just the owner.
@@ -101,7 +101,7 @@ Each service has its own README with setup steps, environment variables, and a f
 
 ---
 
-## 👨‍💻 Developed By
+##  Developed By
 
 **Venu Madhav Nadavala** — Frontend (React) & AI Service (FastAPI + LangChain + RAG)
 **Karthik Dommaraju** — Backend (Spring Boot) & AI Service (FastAPI + LangChain + RAG)
