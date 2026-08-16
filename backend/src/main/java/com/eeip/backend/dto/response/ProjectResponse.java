@@ -14,5 +14,6 @@ public class ProjectResponse {
     private String projectName;
     private String description;
     private long documentCount;
+    private long conversationCount;
     private LocalDateTime createdAt;
 }

@@ -45,12 +45,20 @@ export default function Dashboard() {
     }
   }
 
-  const totalDocs = projects.reduce((sum, p) => sum + (p.documentCount ?? 0), 0)
+  const totalDocs = projects.reduce(
+    (sum, p) => sum + (p.documentCount ?? 0),
+    0
+  )
+
+  const totalConversations = projects.reduce(
+    (sum, p) => sum + (p.conversationCount ?? 0),
+    0
+  )
 
   const stats = [
     { label: 'Total projects', value: projects.length },
     { label: 'Uploaded documents', value: totalDocs },
-    { label: 'AI conversations', value: '—' },
+    { label: 'AI conversations', value: totalConversations },
   ]
 
   return (

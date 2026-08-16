@@ -113,9 +113,8 @@ export default function Home() {
         </div>
       </section>
 
-      <footer className="px-6 md:px-10 py-10 border-t border-graphite-800 flex items-center justify-between text-xs text-ink-500 font-mono">
+      <footer className="px-6 md:px-10 py-10 border-t border-graphite-800 flex items-center justify-center text-xs text-ink-500 font-mono">
         <span>EEIP — Enterprise Engineering Intelligence Platform</span>
-        <span>Phase 1 · Core platform</span>
       </footer>
     </div>
   )

@@ -5,6 +5,7 @@ import com.eeip.backend.dto.response.ProjectResponse;
 import com.eeip.backend.entity.Project;
 import com.eeip.backend.entity.User;
 import com.eeip.backend.exception.ResourceNotFoundException;
+import com.eeip.backend.repository.ConversationRepository;
 import com.eeip.backend.repository.DocumentRepository;
 import com.eeip.backend.repository.ProjectRepository;
 import com.eeip.backend.repository.UserRepository;
@@ -20,6 +21,7 @@ public class ProjectService {
     private final ProjectRepository projectRepository;
     private final UserRepository userRepository;
     private final DocumentRepository documentRepository;
+    private final ConversationRepository conversationRepository;
 
     public List<ProjectResponse> getAllProjects(String email) {
         User user = getUser(email);
@@ -80,6 +82,7 @@ public class ProjectService {
                 .projectName(project.getProjectName())
                 .description(project.getDescription())
                 .documentCount(documentRepository.countByProject(project))
+                .conversationCount(conversationRepository.countByProject(project))
                 .createdAt(project.getCreatedAt())
                 .build();
     }

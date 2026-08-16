@@ -29,14 +29,6 @@ export default function Sidebar() {
           </NavLink>
         ))}
       </nav>
-
-      <div className="mt-auto px-6 pt-6">
-        <div className="label-eyebrow mb-2">System</div>
-        <div className="flex items-center gap-2 text-xs text-ink-500">
-          <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
-          Phase 1 — Core platform
-        </div>
-      </div>
     </aside>
   )
 }

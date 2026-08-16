@@ -85,18 +85,6 @@ export default function Login() {
               {loading ? 'Signing in…' : 'Log in'}
             </button>
           </form>
-
-          <div className="flex items-center gap-3 my-5">
-            <span className="h-px flex-1 bg-graphite-700" />
-            <span className="font-mono text-[10px] uppercase tracking-widest text-ink-500">
-              No backend yet?
-            </span>
-            <span className="h-px flex-1 bg-graphite-700" />
-          </div>
-
-          <button type="button" onClick={handleDemoLogin} className="btn-secondary w-full">
-            View demo UI (no backend needed)
-          </button>
         </div>
 
         <p className="text-center text-sm text-ink-500 mt-6">
