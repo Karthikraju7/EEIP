@@ -3,9 +3,11 @@ package com.eeip.backend.service;
 import com.eeip.backend.dto.response.DocumentResponse;
 import com.eeip.backend.entity.Document;
 import com.eeip.backend.entity.Project;
+import com.eeip.backend.entity.User;
 import com.eeip.backend.exception.ResourceNotFoundException;
 import com.eeip.backend.exception.UnsupportedFileTypeException;
 import com.eeip.backend.repository.DocumentRepository;
+import com.eeip.backend.repository.UserRepository;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -26,10 +28,11 @@ import java.util.UUID;
 @Service
 @RequiredArgsConstructor
 public class DocumentService {
-     
+
     private final AIService aiService;
     private final DocumentRepository documentRepository;
     private final ProjectService projectService;
+    private final UserRepository userRepository;
 
     @Value("${app.upload-dir}")
     private String uploadDir;
@@ -63,17 +66,17 @@ public class DocumentService {
                     .fileType(extension)
                     .build();
 
-           documentRepository.save(document);
+            documentRepository.save(document);
 
-// Send document to FastAPI for indexing
-aiService.ingestDocument(
-        project.getId(),
-        document.getId(),
-        document.getDocumentName(),
-        document.getFilePath()
-);
+            // Send document to FastAPI for indexing
+            aiService.ingestDocument(
+                    project.getId(),
+                    document.getId(),
+                    document.getDocumentName(),
+                    document.getFilePath()
+            );
 
-return toResponse(document);
+            return toResponse(document);
         } catch (IOException e) {
             throw new RuntimeException("Failed to store file", e);
         }
@@ -86,19 +89,21 @@ return toResponse(document);
                 .toList();
     }
 
-    public DocumentResponse getDocument(Long documentId) {
-        Document document = documentRepository.findById(documentId)
+    public DocumentResponse getDocument(Long documentId, String email) {
+        User user = getUser(email);
+        Document document = documentRepository.findByIdAndProject_User(documentId, user)
                 .orElseThrow(() -> new ResourceNotFoundException("Document not found"));
         return toResponse(document);
     }
 
-    public Document getDocumentEntity(Long documentId) {
-        return documentRepository.findById(documentId)
+    public Document getDocumentEntity(Long documentId, String email) {
+        User user = getUser(email);
+        return documentRepository.findByIdAndProject_User(documentId, user)
                 .orElseThrow(() -> new ResourceNotFoundException("Document not found"));
     }
 
-    public Resource loadFileAsResource(Long documentId) {
-        Document document = getDocumentEntity(documentId);
+    public Resource loadFileAsResource(Long documentId, String email) {
+        Document document = getDocumentEntity(documentId, email);
         try {
             Path path = Paths.get(document.getFilePath());
             Resource resource = new UrlResource(path.toUri());
@@ -111,22 +116,27 @@ return toResponse(document);
         }
     }
 
- public void deleteDocument(Long documentId) {
-    Document document = getDocumentEntity(documentId);
+    public void deleteDocument(Long documentId, String email) {
+        Document document = getDocumentEntity(documentId, email);
 
-    try {
-        Files.deleteIfExists(Paths.get(document.getFilePath()));
-    } catch (IOException ignored) {
+        try {
+            Files.deleteIfExists(Paths.get(document.getFilePath()));
+        } catch (IOException ignored) {
+        }
+
+        try {
+            aiService.deleteDocument(documentId);
+        } catch (Exception ignored) {
+            // If AI service is down, still delete from DB
+        }
+
+        documentRepository.delete(document);
     }
 
-    try {
-        aiService.deleteDocument(documentId);
-    } catch (Exception ignored) {
-        // If AI service is down, still delete from DB
+    private User getUser(String email) {
+        return userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
     }
-
-    documentRepository.delete(document);
-}
 
     private String getExtension(String filename) {
         if (filename == null || !filename.contains(".")) {

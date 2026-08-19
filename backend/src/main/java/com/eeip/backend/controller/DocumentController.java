@@ -37,14 +37,17 @@ public class DocumentController {
     }
 
     @GetMapping("/api/documents/{documentId}")
-    public ResponseEntity<DocumentResponse> getDocument(@PathVariable Long documentId) {
-        return ResponseEntity.ok(documentService.getDocument(documentId));
+    public ResponseEntity<DocumentResponse> getDocument(@PathVariable Long documentId,
+                                                        @AuthenticationPrincipal UserPrincipal principal) {
+        return ResponseEntity.ok(documentService.getDocument(documentId, principal.getUsername()));
     }
 
     @GetMapping("/api/documents/{documentId}/download")
-    public ResponseEntity<Resource> download(@PathVariable Long documentId) {
-        Document document = documentService.getDocumentEntity(documentId);
-        Resource resource = documentService.loadFileAsResource(documentId);
+    public ResponseEntity<Resource> download(@PathVariable Long documentId,
+                                             @AuthenticationPrincipal UserPrincipal principal) {
+        String email = principal.getUsername();
+        Document document = documentService.getDocumentEntity(documentId, email);
+        Resource resource = documentService.loadFileAsResource(documentId, email);
 
         return ResponseEntity.ok()
                 .contentType(MediaType.APPLICATION_OCTET_STREAM)
@@ -53,8 +56,9 @@ public class DocumentController {
     }
 
     @DeleteMapping("/api/documents/{documentId}")
-    public ResponseEntity<Void> delete(@PathVariable Long documentId) {
-        documentService.deleteDocument(documentId);
+    public ResponseEntity<Void> delete(@PathVariable Long documentId,
+                                       @AuthenticationPrincipal UserPrincipal principal) {
+        documentService.deleteDocument(documentId, principal.getUsername());
         return ResponseEntity.noContent().build();
     }
 }
