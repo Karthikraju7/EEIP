@@ -85,8 +85,6 @@ def answer_question(project_id: str, question: str) -> tuple[str, Optional[str]]
         filter=project_filter,
     )
 
-    print("Project ID:", project_id)
-    print("Results found:", len(results))
 
     for doc in results:
         print(doc.metadata)
@@ -101,8 +99,6 @@ def answer_question(project_id: str, question: str) -> tuple[str, Optional[str]]
     context = "\n\n---\n\n".join(doc.page_content for doc in results)
     referenced_document = results[0].metadata.get("document_name")
 
-    print("Chat Model:", settings.gemini_chat_model)
-    print("API Key Prefix:", settings.google_api_key[:12])
 
     llm = ChatGoogleGenerativeAI(
         model=settings.gemini_chat_model,
@@ -117,8 +113,6 @@ def answer_question(project_id: str, question: str) -> tuple[str, Optional[str]]
 
     response = llm.invoke(prompt)
 
-    print(type(response.content))
-    print(response.content)
 
     if isinstance(response.content, str):
         answer = response.content

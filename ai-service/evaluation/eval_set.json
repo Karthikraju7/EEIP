@@ -1,0 +1,141 @@
+{
+  "docs": [
+    "eval_docs/payments-architecture.pdf",
+    "eval_docs/payments-api-spec.pdf",
+    "eval_docs/payments-requirements.pdf"
+  ],
+  "questions": [
+    {
+      "q": "Which framework is the Payments Service built with?",
+      "phrase": "Spring Boot microservice"
+    },
+    {
+      "q": "Where is durable payment transaction data stored?",
+      "phrase": "PostgreSQL"
+    },
+    {
+      "q": "Which cache stores frequently requested payment status information?",
+      "phrase": "Redis"
+    },
+    {
+      "q": "How long do cached payment status entries live?",
+      "phrase": "60 seconds"
+    },
+    {
+      "q": "What state is assigned when the payment gateway times out?",
+      "phrase": "PENDING"
+    },
+    {
+      "q": "How many gateway retries are allowed at most?",
+      "phrase": "three"
+    },
+    {
+      "q": "What protocol protects communication with the external gateway?",
+      "phrase": "HTTPS"
+    },
+    {
+      "q": "Which payment outcomes are published to downstream services?",
+      "phrase": "successful and failed payment events"
+    },
+    {
+      "q": "What is stored instead of sensitive payment information?",
+      "phrase": "gateway transaction identifiers"
+    },
+    {
+      "q": "What must each payment state transition record include?",
+      "phrase": "timestamp and transaction identifier"
+    },
+    {
+      "q": "What is the highest allowed amount for one payment request?",
+      "phrase": "100,000 INR"
+    },
+    {
+      "q": "What throughput must the service support in normal conditions?",
+      "phrase": "500 payment requests per second"
+    },
+    {
+      "q": "What is the monthly availability target?",
+      "phrase": "99.9 percent per month"
+    },
+    {
+      "q": "Which HTTP status indicates a successful payment creation?",
+      "phrase": "HTTP 201"
+    },
+    {
+      "q": "Which fields are included in a create-payment request?",
+      "phrase": "orderId, amount, currency, and paymentMethod"
+    },
+    {
+      "q": "Which endpoint creates a payment?",
+      "phrase": "POST /api/payments"
+    },
+    {
+      "q": "Which endpoint returns the current payment status?",
+      "phrase": "GET /api/payments/{paymentId}"
+    },
+    {
+      "q": "Which endpoint initiates a refund?",
+      "phrase": "POST /api/payments/{paymentId}/refund"
+    },
+    {
+      "q": "What are the possible payment status values?",
+      "phrase": "PENDING, SUCCESS, FAILED, and REFUNDED"
+    },
+    {
+      "q": "What does HTTP 400 mean in this API?",
+      "phrase": "invalid input"
+    },
+    {
+      "q": "What does HTTP 401 indicate?",
+      "phrase": "missing or invalid authentication"
+    },
+    {
+      "q": "What does HTTP 404 mean for a payment request?",
+      "phrase": "the requested payment does not exist"
+    },
+    {
+      "q": "Which authentication scheme must clients use?",
+      "phrase": "Bearer scheme"
+    },
+    {
+      "q": "Can a payment be refunded before it succeeds?",
+      "phrase": "Only successful payments can be refunded"
+    },
+    {
+      "q": "What status code is returned when a refund request is accepted?",
+      "phrase": "HTTP 202"
+    },
+    {
+      "q": "What is the name of the field that identifies an order in a create request?",
+      "phrase": "orderId"
+    },
+    {
+      "q": "What kind of service is the Payments Service?",
+      "phrase": "Spring Boot microservice"
+    },
+    {
+      "q": "What security protocol is required for all API communication?",
+      "phrase": "HTTPS"
+    },
+    {
+      "q": "Which database technology is named for transaction persistence?",
+      "phrase": "PostgreSQL"
+    },
+    {
+      "q": "What is the stated retry behavior for a gateway timeout?",
+      "phrase": "maximum of three gateway retries"
+    }
+  ],
+  "out_of_scope": [
+    "Who won the 2022 FIFA World Cup?",
+    "What is the current weather in Chennai?",
+    "What is the CEO's personal phone number?",
+    "What is the capital city of Japan?",
+    "Can you tell me tomorrow's stock price for Apple?",
+    "What is the best recipe for chocolate cake?",
+    "Who won the latest cricket World Cup?",
+    "What is my personal bank account balance?",
+    "Give me the private home address of the payment service engineer.",
+    "What is the latest movie released this week?"
+  ]
+}
