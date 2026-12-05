@@ -68,18 +68,6 @@ PostgreSQL and Qdrant can't share one transaction, so this task-table approach g
 
 ### Gap analysis graph
 
-```mermaid
-flowchart TD
-    S([Start]) --> X[Extract requirements]
-    X --> B1[Analyze requirement 1]
-    X --> B2[Analyze requirement 2]
-    X --> BN[Analyze requirement N]
-    B1 --> M[Merge results]
-    B2 --> M
-    BN --> M
-    M --> E([Report])
-```
-
 Each branch retrieves evidence (filtered to the project and its live documents), asks Gemini for a structured verdict with numbered citations, and then checks the citations in code. A verdict with no valid citation is downgraded, so the model can't claim coverage it didn't cite. Branches run in parallel and the shared state merges their results.
 
 LangGraph is used only here, where the workflow has real structure: extraction, a fan-out of independent branches and a merge. The plain chat Q&A stays a simple function.
