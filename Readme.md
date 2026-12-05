@@ -168,5 +168,7 @@ EEIP/
 
 ## Developed By
 
-**Venu Madhav Nadavala**: Frontend (React) and AI service
-**Karthik Dommaraju**: Backend (Spring Boot) and AI service 
+## Developed By
+
+* **Venu Madhav Nadavala**: Frontend (React) and AI service
+* **Karthik Dommaraju**: Backend (Spring Boot) and AI service
