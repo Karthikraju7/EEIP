@@ -60,7 +60,7 @@ export default function AIChat() {
         },
       ])
     } catch (err) {
-      setError('The AI service is not reachable yet. This will work once Phase 2 (RAG) is wired in.')
+      setError('Could not get an answer. Please try again in a moment.')
     } finally {
       setSending(false)
     }

@@ -1,0 +1,4 @@
+The system must email a receipt to the customer after every successful payment.
+A successful refund request returns HTTP 202.
+Administrators must be able to export all payments as a CSV file.
+Payment limits must be configurable per merchant.

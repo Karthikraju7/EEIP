@@ -13,10 +13,13 @@ export default function Documents() {
   const [error, setError] = useState(null)
   const [uploading, setUploading] = useState(false)
   const [progress, setProgress] = useState(0)
+  const [retryingId, setRetryingId] = useState(null)
   const fileInputRef = useRef(null)
+  const versionInputRef = useRef(null)
+  const versionTargetRef = useRef(null)
 
-  const loadDocuments = async () => {
-    setLoading(true)
+  const loadDocuments = async (silent = false) => {
+    if (!silent) setLoading(true)
     setError(null)
     try {
       const data = await documentService.getDocuments(projectId)
@@ -33,6 +36,19 @@ export default function Documents() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectId])
 
+  const errorMessage = (err, fallback) =>
+    err.response?.data?.message || err.response?.data?.error || fallback
+
+  const reportIfFailed = (created) => {
+    if (created?.status === 'FAILED') {
+      setError(
+        `${created.documentName} was uploaded but could not be indexed${
+          created.failureReason ? `: ${created.failureReason}` : '.'
+        } Use Retry on the document.`
+      )
+    }
+  }
+
   const handleFileSelect = async (e) => {
     const file = e.target.files?.[0]
     if (!file) return
@@ -40,10 +56,11 @@ export default function Documents() {
     setProgress(0)
     setError(null)
     try {
-      await documentService.uploadDocument(projectId, file, setProgress)
-      await loadDocuments()
+      const created = await documentService.uploadDocument(projectId, file, setProgress)
+      await loadDocuments(true)
+      reportIfFailed(created)
     } catch (err) {
-      setError('Upload failed. Only PDF, DOCX, and TXT are supported.')
+      setError(errorMessage(err, 'Upload failed. Only PDF, DOCX, and TXT are supported.'))
     } finally {
       setUploading(false)
       setProgress(0)
@@ -51,14 +68,69 @@ export default function Documents() {
     }
   }
 
+  const handleUploadVersionClick = (doc) => {
+    if (uploading) return
+    versionTargetRef.current = doc
+    versionInputRef.current?.click()
+  }
+
+  const handleVersionSelect = async (e) => {
+    const file = e.target.files?.[0]
+    const target = versionTargetRef.current
+    if (versionInputRef.current) versionInputRef.current.value = ''
+    if (!file || !target) return
+
+    const note = window.prompt('What changed in this version? (optional)', '')
+    if (note === null) return
+
+    setUploading(true)
+    setProgress(0)
+    setError(null)
+    try {
+      const created = await documentService.uploadNewVersion(target.id, file, note.trim(), setProgress)
+      await loadDocuments(true)
+      reportIfFailed(created)
+    } catch (err) {
+      setError(errorMessage(err, 'Could not upload the new version.'))
+    } finally {
+      setUploading(false)
+      setProgress(0)
+      versionTargetRef.current = null
+    }
+  }
+
+  const handleRetry = async (doc) => {
+    setRetryingId(doc.id)
+    setError(null)
+    try {
+      const updated = await documentService.retryDocument(doc.id)
+      await loadDocuments(true)
+      if (updated.status === 'FAILED') {
+        setError(updated.failureReason || 'Indexing failed again. Please try later.')
+      }
+    } catch (err) {
+      setError('Retry failed. Please try again.')
+    } finally {
+      setRetryingId(null)
+    }
+  }
+
   const handleDelete = async (doc) => {
+    const name = doc.documentName || doc.document_name
+    const count = doc.versions?.length || 1
+    const message =
+      count > 1
+        ? `Delete "${name}" and all ${count} versions? This cannot be undone.`
+        : `Delete "${name}"? This cannot be undone.`
+    if (!window.confirm(message)) return
+
     const id = doc.id
     setDocuments((prev) => prev.filter((d) => d.id !== id))
     try {
       await documentService.deleteDocument(id)
     } catch (err) {
       setError('Could not delete the document.')
-      loadDocuments()
+      loadDocuments(true)
     }
   }
 
@@ -76,6 +148,12 @@ export default function Documents() {
     }
   }
 
+  const uploadLabel = !uploading
+    ? 'Upload document'
+    : progress >= 100
+      ? 'Processing…'
+      : `Uploading… ${progress}%`
+
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
@@ -84,7 +162,7 @@ export default function Documents() {
           <p className="text-xs text-ink-500 mt-1">Supports PDF, DOCX, and TXT</p>
         </div>
         <label className="btn-primary cursor-pointer">
-          {uploading ? `Uploading… ${progress}%` : 'Upload document'}
+          {uploadLabel}
           <input
             ref={fileInputRef}
             type="file"
@@ -94,6 +172,13 @@ export default function Documents() {
             disabled={uploading}
           />
         </label>
+        <input
+          ref={versionInputRef}
+          type="file"
+          accept={ACCEPTED}
+          className="hidden"
+          onChange={handleVersionSelect}
+        />
       </div>
 
       {error && (
@@ -112,7 +197,16 @@ export default function Documents() {
       ) : (
         <div className="flex flex-col gap-3">
           {documents.map((doc) => (
-            <DocumentCard key={doc.id} document={doc} onDelete={handleDelete} onDownload={handleDownload} />
+            <DocumentCard
+              key={doc.familyId ?? doc.id}
+              document={doc}
+              onDelete={handleDelete}
+              onDownload={handleDownload}
+              onRetry={handleRetry}
+              onUploadVersion={handleUploadVersionClick}
+              onCompare={(version) => documentService.getVersionChanges(version.id)}
+              retryingId={retryingId}
+            />
           ))}
         </div>
       )}

@@ -1,14 +1,17 @@
 package com.eeip.backend.service;
 
+import com.eeip.backend.dto.ai.AIQueryDocument;
 import com.eeip.backend.dto.ai.AIQueryResponse;
 import com.eeip.backend.dto.request.ChatRequest;
 import com.eeip.backend.dto.response.ChatHistoryResponse;
 import com.eeip.backend.dto.response.ChatResponse;
 import com.eeip.backend.entity.Conversation;
+import com.eeip.backend.entity.DocumentStatus;
 import com.eeip.backend.entity.Project;
 import com.eeip.backend.entity.User;
 import com.eeip.backend.exception.ResourceNotFoundException;
 import com.eeip.backend.repository.ConversationRepository;
+import com.eeip.backend.repository.DocumentRepository;
 import com.eeip.backend.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -18,39 +21,42 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class ChatService {
+
     private final AIService aiService;
     private final ConversationRepository conversationRepository;
+    private final DocumentRepository documentRepository;
     private final ProjectService projectService;
     private final UserRepository userRepository;
 
-   public ChatResponse askQuestion(Long projectId, ChatRequest request, String email) {
+    public ChatResponse askQuestion(Long projectId, ChatRequest request, String email) {
 
-    Project project = projectService.getProjectEntity(projectId, email);
+        Project project = projectService.getProjectEntity(projectId, email);
 
-    User user = userRepository.findByEmail(email)
-            .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
-    // Call FastAPI
-    AIQueryResponse aiResponse = aiService.query(
-            projectId,
-            request.getQuestion()
-    );
+        List<AIQueryDocument> searchable = documentRepository
+                .findByProjectAndCurrentTrueAndStatus(project, DocumentStatus.INDEXED).stream()
+                .map(d -> new AIQueryDocument(d.getId().toString(), d.getVersionNumber()))
+                .toList();
 
-    Conversation conversation = Conversation.builder()
-            .project(project)
-            .user(user)
-            .question(request.getQuestion())
-            .answer(aiResponse.getAnswer())
-            .referencedDocument(aiResponse.getReferenced_document())
-            .build();
+        AIQueryResponse aiResponse = aiService.query(projectId, request.getQuestion(), searchable);
 
-    conversationRepository.save(conversation);
+        Conversation conversation = Conversation.builder()
+                .project(project)
+                .user(user)
+                .question(request.getQuestion())
+                .answer(aiResponse.getAnswer())
+                .referencedDocument(aiResponse.getReferenced_document())
+                .build();
 
-    return ChatResponse.builder()
-            .answer(aiResponse.getAnswer())
-            .referencedDocument(aiResponse.getReferenced_document())
-            .build();
-}
+        conversationRepository.save(conversation);
+
+        return ChatResponse.builder()
+                .answer(aiResponse.getAnswer())
+                .referencedDocument(aiResponse.getReferenced_document())
+                .build();
+    }
 
     public List<ChatHistoryResponse> getHistory(Long projectId, String email) {
         Project project = projectService.getProjectEntity(projectId, email);

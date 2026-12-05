@@ -13,6 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import com.eeip.backend.dto.response.VersionChangesResponse;
 
 import java.util.List;
 
@@ -40,6 +41,27 @@ public class DocumentController {
     public ResponseEntity<DocumentResponse> getDocument(@PathVariable Long documentId,
                                                         @AuthenticationPrincipal UserPrincipal principal) {
         return ResponseEntity.ok(documentService.getDocument(documentId, principal.getUsername()));
+    }
+
+    @PostMapping("/api/documents/{documentId}/retry")
+    public ResponseEntity<DocumentResponse> retry(@PathVariable Long documentId,
+                                                  @AuthenticationPrincipal UserPrincipal principal) {
+        return ResponseEntity.ok(documentService.retryIndexing(documentId, principal.getUsername()));
+    }
+
+    @PostMapping("/api/documents/{documentId}/versions")
+    public ResponseEntity<DocumentResponse> uploadVersion(@PathVariable Long documentId,
+                                                          @RequestParam("file") MultipartFile file,
+                                                          @RequestParam(value = "changeNote", required = false) String changeNote,
+                                                          @AuthenticationPrincipal UserPrincipal principal) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(documentService.uploadNewVersion(documentId, file, changeNote, principal.getUsername()));
+    }
+
+    @GetMapping("/api/documents/{documentId}/changes")
+    public ResponseEntity<VersionChangesResponse> changes(@PathVariable Long documentId,
+                                                          @AuthenticationPrincipal UserPrincipal principal) {
+        return ResponseEntity.ok(documentService.compareWithPrevious(documentId, principal.getUsername()));
     }
 
     @GetMapping("/api/documents/{documentId}/download")

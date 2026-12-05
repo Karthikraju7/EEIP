@@ -10,10 +10,16 @@ from app.config import settings
 # gemini-embedding-001 outputs 3072-dimensional vectors
 EMBEDDING_DIM = 3072
 
+_collection_ready = False
+
 
 @lru_cache
 def get_qdrant_client() -> QdrantClient:
-    kwargs = {"url": settings.qdrant_url}
+    kwargs = {
+        "url": settings.qdrant_url,
+        "timeout": 30,
+        "check_compatibility": False,
+    }
 
     if settings.qdrant_api_key:
         kwargs["api_key"] = settings.qdrant_api_key
@@ -30,6 +36,10 @@ def get_embeddings() -> GoogleGenerativeAIEmbeddings:
 
 
 def ensure_collection() -> None:
+    global _collection_ready
+    if _collection_ready:
+        return
+
     client = get_qdrant_client()
 
     existing = [c.name for c in client.get_collections().collections]
@@ -54,6 +64,8 @@ def ensure_collection() -> None:
             field_name="metadata.document_id",
             field_schema=qmodels.PayloadSchemaType.KEYWORD,
         )
+
+    _collection_ready = True
 
 
 def get_vector_store() -> QdrantVectorStore:

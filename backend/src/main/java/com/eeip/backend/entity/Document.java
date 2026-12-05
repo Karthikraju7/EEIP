@@ -10,7 +10,12 @@ import lombok.Setter;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "documents")
+@Table(
+        name = "documents",
+        uniqueConstraints = @UniqueConstraint(
+                name = "uk_document_family_version",
+                columnNames = {"family_id", "version_number"})
+)
 @Getter
 @Setter
 @NoArgsConstructor
@@ -26,6 +31,19 @@ public class Document {
     @JoinColumn(name = "project_id", nullable = false)
     private Project project;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "family_id", nullable = false)
+    private DocumentFamily family;
+
+    @Column(name = "version_number", nullable = false)
+    private int versionNumber;
+
+    @Column(name = "is_current", nullable = false)
+    private boolean current;
+
+    @Column(name = "change_note", length = 500)
+    private String changeNote;
+
     @Column(name = "document_name", nullable = false)
     private String documentName;
 
@@ -34,6 +52,14 @@ public class Document {
 
     @Column(name = "file_type", nullable = false)
     private String fileType;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    @Builder.Default
+    private DocumentStatus status = DocumentStatus.PENDING;
+
+    @Column(name = "failure_reason", length = 500)
+    private String failureReason;
 
     @Column(name = "uploaded_at", nullable = false, updatable = false)
     private LocalDateTime uploadedAt;

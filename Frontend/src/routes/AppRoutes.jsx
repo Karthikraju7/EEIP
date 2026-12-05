@@ -10,6 +10,7 @@ import AIChat from '../pages/AIChat'
 import Profile from '../pages/Profile'
 import NotFound from '../pages/NotFound'
 import ProtectedRoute from '../components/ProtectedRoute'
+import GapAnalysis from '../pages/GapAnalysis'
 
 export default function AppRoutes() {
   return (
@@ -36,6 +37,7 @@ export default function AppRoutes() {
         }
       >
         <Route path="documents" element={<Documents />} />
+        <Route path="gap-analysis" element={<GapAnalysis />} />
         <Route path="chat" element={<AIChat />} />
       </Route>
 
